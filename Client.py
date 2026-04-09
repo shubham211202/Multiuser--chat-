@@ -1,35 +1,40 @@
 import socket
 import threading
 
-# Get username
-username = input("Enter your username: ")
-
-HOST = '127.0.0.1'
+# Server IP (use your server device IP)
+HOST = '10.100.13.137'
 PORT = 12345
 
-# Create socket
 client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 client.connect((HOST, PORT))
 
-# Receive messages from server
+username = input("Enter your username: ")
+
+# Receive messages
 def receive():
     while True:
         try:
             message = client.recv(1024).decode('utf-8')
+            
             if message == "USERNAME":
                 client.send(username.encode('utf-8'))
             else:
                 print(message)
-        except:
-            print("Error occurred!")
+                
+        except Exception as e:
+            print("An error occurred!", e)
             client.close()
             break
 
-# Send messages to server
+# Send messages
 def write():
     while True:
-        message = f"{username}: {input('')}"
-        client.send(message.encode('utf-8'))
+        message = input("")
+        
+        if message.startswith("/msg"):
+            client.send(message.encode('utf-8'))
+        else:
+            client.send(f"{username}: {message}".encode('utf-8'))
 
 # Threads
 receive_thread = threading.Thread(target=receive)
